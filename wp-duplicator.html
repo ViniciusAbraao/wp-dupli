@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WP Page Duplicator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;500;600&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0d0d;
+      --bg2: #141414;
+      --bg3: #1c1c1c;
+      --border: #2a2a2a;
+      --accent: #f0a500;
+      --accent2: #ff6b35;
+      --text: #e8e8e8;
+      --muted: #666;
+      --success: #3ddc84;
+      --error: #ff4c4c;
+      --radius: 10px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      padding: 40px 20px 80px;
+    }
+
+    /* ── HEADER ── */
+    header {
+      max-width: 700px;
+      margin: 0 auto 48px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+    }
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ── CARD ── */
+    .card {
+      max-width: 700px;
+      margin: 0 auto 20px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .card-header .step {
+      width: 24px;
+      height: 24px;
+      background: var(--accent);
+      color: #000;
+      border-radius: 50%;
+      font-size: 11px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      font-family: 'Syne', sans-serif;
+      flex-shrink: 0;
+    }
+    .card-header h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .card-header .hint {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .card-body {
+      padding: 24px;
+    }
+
+    /* ── TOGGLE DETAILS ── */
+    .guide-toggle {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .guide-toggle:hover { border-color: var(--accent); color: var(--accent); }
+    .guide-box {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      line-height: 1.7;
+      display: none;
+    }
+    .guide-box.open { display: block; }
+    .guide-box ol { padding-left: 18px; }
+    .guide-box li { margin-bottom: 4px; color: #aaa; }
+    .guide-box strong { color: var(--text); }
+    .guide-box code {
+      background: #111;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--accent);
+    }
+
+    /* ── FORM FIELDS ── */
+    .field { margin-bottom: 16px; }
+    label {
+      display: block;
+      font-size: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    input[type="text"],
+    input[type="password"],
+    textarea {
+      width: 100%;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      padding: 10px 14px;
+      transition: border-color 0.2s;
+      outline: none;
+      resize: vertical;
+    }
+    input:focus, textarea:focus { border-color: var(--accent); }
+    input::placeholder, textarea::placeholder { color: #444; }
+
+    .input-row {
+      display: flex;
+      gap: 12px;
+    }
+    .input-row .field { flex: 1; }
+
+    .pass-wrap { position: relative; }
+    .pass-wrap input { padding-right: 42px; }
+    .toggle-pass {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 0;
+      display: flex;
+    }
+    .toggle-pass:hover { color: var(--accent); }
+
+    textarea { min-height: 130px; }
+
+    /* ── TITLE SUFFIX ── */
+    .suffix-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+    .suffix-row label { margin: 0; }
+    .suffix-info { font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+
+    /* ── STATUS RADIO ── */
+    .radio-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .radio-btn {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .radio-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(240,165,0,0.07);
+    }
+
+    /* ── ACTION BUTTON ── */
+    .btn-run {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      border-radius: var(--radius);
+      color: #000;
+      font-family: 'Syne', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: 0.3px;
+      transition: opacity 0.2s, transform 0.1s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .btn-run:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-run:active { transform: translateY(0); }
+    .btn-run:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    /* ── PROGRESS ── */
+    .progress-wrap {
+      max-width: 700px;
+      margin: 0 auto 20px;
+      display: none;
+    }
+    .progress-wrap.show { display: block; }
+    .progress-bar-bg {
+      height: 4px;
+      background: var(--bg3);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 99px;
+      transition: width 0.3s ease;
+      width: 0%;
+    }
+    .progress-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* ── RESULTS ── */
+    .results-card {
+      max-width: 700px;
+      margin: 0 auto;
+      display: none;
+    }
+    .results-card.show { display: block; }
+    .results-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .results-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .btn-copy-all {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-copy-all:hover { border-color: var(--success); color: var(--success); }
+
+    .result-item {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 10px;
+      overflow: hidden;
+      animation: fadeIn 0.3s ease forwards;
+      opacity: 0;
+    }
+    @keyframes fadeIn { to { opacity: 1; } }
+
+    .result-item.success { border-color: rgba(61,220,132,0.25); }
+    .result-item.error   { border-color: rgba(255,76,76,0.25); }
+
+    .result-top {
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .result-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+    .result-icon.ok  { background: rgba(61,220,132,0.15); color: var(--success); }
+    .result-icon.err { background: rgba(255,76,76,0.15); color: var(--error); }
+    .result-icon.loading { background: rgba(240,165,0,0.12); color: var(--accent); animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .result-info { flex: 1; min-width: 0; }
+    .result-original {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .result-new {
+      font-size: 13px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--success);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 3px;
+    }
+    .result-new.is-error { color: var(--error); font-size: 12px; }
+
+    .btn-copy-link {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+    .btn-copy-link:hover { border-color: var(--success); color: var(--success); }
+    .btn-copy-link.copied { border-color: var(--success); color: var(--success); }
+
+    .result-bottom {
+      padding: 0 16px 12px;
+      display: flex;
+      gap: 8px;
+    }
+    .btn-open-edit {
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--accent);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    /* ── CORS WARNING ── */
+    .cors-warning {
+      max-width: 700px;
+      margin: 0 auto 20px;
+      background: rgba(255,76,76,0.06);
+      border: 1px solid rgba(255,76,76,0.25);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      font-size: 13px;
+      line-height: 1.6;
+      display: none;
+    }
+    .cors-warning.show { display: block; }
+    .cors-warning strong { color: var(--error); }
+    .cors-warning a { color: var(--accent); }
+
+    /* ── FOOTER ── */
+    footer {
+      max-width: 700px;
+      margin: 60px auto 0;
+      text-align: center;
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">⧉</div>
+    <h1>WP Page Duplicator</h1>
+  </div>
+  <p class="subtitle">// cole os links → receba os links duplicados</p>
+</header>
+
+<!-- STEP 1: Credenciais -->
+<div class="card">
+  <div class="card-header">
+    <div class="step">1</div>
+    <h2>Credenciais do WordPress</h2>
+    <span class="hint">salvas localmente</span>
+  </div>
+  <div class="card-body">
+
+    <button class="guide-toggle" onclick="toggleGuide()">
+      <span>▸</span> <span id="guide-label">Como criar um Application Password?</span>
+    </button>
+    <div class="guide-box" id="guide-box">
+      <ol>
+        <li>No painel WordPress, vá em <strong>Usuários → Perfil</strong></li>
+        <li>Role até a seção <strong>"Senhas de aplicativo"</strong></li>
+        <li>Digite um nome (ex: <code>Duplicador</code>) e clique em <strong>Adicionar nova senha</strong></li>
+        <li>Copie a senha gerada (formato: <code>xxxx xxxx xxxx xxxx xxxx xxxx</code>) — ela aparece só uma vez</li>
+        <li>Use seu <strong>nome de usuário admin</strong> no campo abaixo (não o e-mail)</li>
+      </ol>
+    </div>
+
+    <div class="field">
+      <label>URL do site (sem barra no final)</label>
+      <input type="text" id="site-url" placeholder="https://meusite.com.br" />
+    </div>
+    <div class="input-row">
+      <div class="field">
+        <label>Usuário</label>
+        <input type="text" id="wp-user" placeholder="admin" />
+      </div>
+      <div class="field">
+        <label>Application Password</label>
+        <div class="pass-wrap">
+          <input type="password" id="wp-pass" placeholder="xxxx xxxx xxxx xxxx xxxx xxxx" />
+          <button class="toggle-pass" onclick="togglePass()" title="Mostrar/ocultar senha">👁</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 2: Páginas -->
+<div class="card">
+  <div class="card-header">
+    <div class="step">2</div>
+    <h2>Páginas para duplicar</h2>
+    <span class="hint">uma por linha</span>
+  </div>
+  <div class="card-body">
+    <div class="field">
+      <label>URLs das páginas</label>
+      <textarea id="pages-input" placeholder="https://meusite.com.br/sobre
+https://meusite.com.br/servicos
+https://meusite.com.br/contato"></textarea>
+    </div>
+
+    <div class="field">
+      <label>Prefixo do título</label>
+      <input type="text" id="title-prefix" value="Cópia de" placeholder="Cópia de" />
+      <div class="suffix-info" style="margin-top:5px;">Ex: "Cópia de Sobre" · "Duplicado: Serviços"</div>
+    </div>
+
+    <div class="field">
+      <label>Status das páginas duplicadas</label>
+      <div class="radio-group" id="status-group">
+        <div class="radio-btn active" data-val="draft" onclick="setStatus(this)">Rascunho</div>
+        <div class="radio-btn" data-val="publish" onclick="setStatus(this)">Publicar</div>
+        <div class="radio-btn" data-val="private" onclick="setStatus(this)">Privada</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BUTTON -->
+<div style="max-width:700px;margin:0 auto 24px;">
+  <button class="btn-run" id="btn-run" onclick="startDuplication()">
+    <span id="btn-text">⧉ Duplicar Páginas</span>
+  </button>
+</div>
+
+<!-- PROGRESS -->
+<div class="progress-wrap" id="progress-wrap">
+  <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-fill"></div></div>
+  <div class="progress-label" id="progress-label">Iniciando...</div>
+</div>
+
+<!-- CORS WARNING -->
+<div class="cors-warning" id="cors-warning">
+  <strong>⚠ Erro de CORS detectado.</strong> O navegador bloqueou a requisição ao seu WordPress.<br/>
+  Para resolver, instale o plugin <a href="https://wordpress.org/plugins/wp-cors/" target="_blank">WP CORS</a> no seu site e ative com as configurações padrão. Depois tente novamente.
+</div>
+
+<!-- RESULTS -->
+<div class="results-card" id="results-card">
+  <div class="results-header">
+    <div class="results-title">✦ Páginas duplicadas</div>
+    <button class="btn-copy-all" id="btn-copy-all" onclick="copyAll()">Copiar todos os links</button>
+  </div>
+  <div id="results-list"></div>
+</div>
+
+<footer>WP Page Duplicator · funciona 100% no browser · nenhum dado é enviado para servidores externos</footer>
+
+<script>
+  let selectedStatus = 'draft';
+  const successLinks = [];
+
+  function toggleGuide() {
+    const box = document.getElementById('guide-box');
+    const label = document.getElementById('guide-label');
+    const btn = document.querySelector('.guide-toggle span');
+    const open = box.classList.toggle('open');
+    btn.textContent = open ? '▾' : '▸';
+    label.textContent = open ? 'Fechar instruções' : 'Como criar um Application Password?';
+  }
+
+  function togglePass() {
+    const inp = document.getElementById('wp-pass');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+  }
+
+  function setStatus(el) {
+    document.querySelectorAll('.radio-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    selectedStatus = el.dataset.val;
+  }
+
+  // Persist credentials in localStorage
+  window.addEventListener('load', () => {
+    const saved = JSON.parse(localStorage.getItem('wpduplcreds') || '{}');
+    if (saved.url) document.getElementById('site-url').value = saved.url;
+    if (saved.user) document.getElementById('wp-user').value = saved.user;
+    if (saved.pass) document.getElementById('wp-pass').value = saved.pass;
+  });
+
+  function saveCreds() {
+    localStorage.setItem('wpduplcreds', JSON.stringify({
+      url: document.getElementById('site-url').value.trim(),
+      user: document.getElementById('wp-user').value.trim(),
+      pass: document.getElementById('wp-pass').value.trim()
+    }));
+  }
+
+  function getAuthHeader(user, pass) {
+    return 'Basic ' + btoa(user + ':' + pass);
+  }
+
+  function extractSlug(pageUrl) {
+    try {
+      const u = new URL(pageUrl);
+      const parts = u.pathname.replace(/^\/|\/$/g, '').split('/');
+      return parts[parts.length - 1] || '';
+    } catch { return ''; }
+  }
+
+  async function getPageData(siteUrl, pageUrl, authHeader) {
+    const slug = extractSlug(pageUrl);
+    if (!slug) throw new Error('URL inválida');
+
+    const apiUrl = `${siteUrl}/wp-json/wp/v2/pages?slug=${encodeURIComponent(slug)}&per_page=10`;
+    const res = await fetch(apiUrl, { headers: { 'Authorization': authHeader } });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || `Erro ${res.status}`);
+    }
+
+    const pages = await res.json();
+    if (!pages.length) throw new Error('Página não encontrada (slug: ' + slug + ')');
+
+    // Match by path
+    const inputPath = new URL(pageUrl).pathname.replace(/\/$/, '');
+    const match = pages.find(p => {
+      try { return new URL(p.link).pathname.replace(/\/$/, '') === inputPath; }
+      catch { return false; }
+    });
+
+    return match || pages[0];
+  }
+
+  async function createDuplicate(siteUrl, page, authHeader, prefix, status) {
+    const cleanTitle = page.title.rendered.replace(/<[^>]+>/g, '');
+    const body = {
+      title: `${prefix} ${cleanTitle}`.trim(),
+      content: page.content.raw || page.content.rendered,
+      excerpt: page.excerpt.raw || page.excerpt.rendered,
+      status: status,
+      template: page.template || '',
+      parent: page.parent || 0,
+    };
+
+    const res = await fetch(`${siteUrl}/wp-json/wp/v2/pages`, {
+      method: 'POST',
+      headers: {
+        'Authorization': authHeader,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || `Erro ao criar: ${res.status}`);
+    }
+
+    return await res.json();
+  }
+
+  function addResultItem(index, originalUrl, status) {
+    const list = document.getElementById('results-list');
+    const item = document.createElement('div');
+    item.className = 'result-item';
+    item.id = `result-${index}`;
+    item.style.animationDelay = (index * 0.05) + 's';
+    item.innerHTML = `
+      <div class="result-top">
+        <div class="result-icon loading" id="icon-${index}">↻</div>
+        <div class="result-info">
+          <div class="result-original">${originalUrl}</div>
+          <div class="result-new" id="new-url-${index}">processando...</div>
+        </div>
+        <button class="btn-copy-link" id="copy-btn-${index}" style="display:none" onclick="copyLink(${index})">copiar</button>
+      </div>
+      <div class="result-bottom" id="bottom-${index}"></div>
+    `;
+    list.appendChild(item);
+  }
+
+  function updateResultOk(index, newPage) {
+    const item = document.getElementById(`result-${index}`);
+    item.classList.add('success');
+    document.getElementById(`icon-${index}`).className = 'result-icon ok';
+    document.getElementById(`icon-${index}`).textContent = '✓';
+
+    const editUrl = newPage.link.replace(/\/$/, '') + '/../?post=' + newPage.id + '&action=edit';
+    // Use WP admin edit URL
+    const siteUrl = document.getElementById('site-url').value.trim().replace(/\/$/, '');
+    const adminEdit = `${siteUrl}/wp-admin/post.php?post=${newPage.id}&action=edit`;
+
+    document.getElementById(`new-url-${index}`).textContent = newPage.link;
+    document.getElementById(`copy-btn-${index}`).style.display = 'block';
+    document.getElementById(`bottom-${index}`).innerHTML =
+      `<button class="btn-open-edit" onclick="window.open('${adminEdit}','_blank')">✎ abrir no editor</button>
+       <button class="btn-open-edit" onclick="window.open('${newPage.link}','_blank')" style="color:var(--muted)">↗ ver página</button>`;
+    successLinks.push(newPage.link);
+  }
+
+  function updateResultErr(index, msg) {
+    const item = document.getElementById(`result-${index}`);
+    item.classList.add('error');
+    document.getElementById(`icon-${index}`).className = 'result-icon err';
+    document.getElementById(`icon-${index}`).textContent = '✕';
+    const el = document.getElementById(`new-url-${index}`);
+    el.textContent = msg;
+    el.className = 'result-new is-error';
+  }
+
+  function updateProgress(done, total) {
+    const pct = Math.round((done / total) * 100);
+    document.getElementById('progress-fill').style.width = pct + '%';
+    document.getElementById('progress-label').textContent = `Processando ${done} de ${total} páginas…`;
+  }
+
+  function copyLink(index) {
+    const url = document.getElementById(`new-url-${index}`).textContent;
+    navigator.clipboard.writeText(url).then(() => {
+      const btn = document.getElementById(`copy-btn-${index}`);
+      btn.textContent = '✓ copiado';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'copiar'; btn.classList.remove('copied'); }, 1500);
+    });
+  }
+
+  function copyAll() {
+    if (!successLinks.length) return;
+    navigator.clipboard.writeText(successLinks.join('\n')).then(() => {
+      const btn = document.getElementById('btn-copy-all');
+      btn.textContent = '✓ copiado!';
+      setTimeout(() => { btn.textContent = 'Copiar todos os links'; }, 2000);
+    });
+  }
+
+  async function startDuplication() {
+    const siteUrl = document.getElementById('site-url').value.trim().replace(/\/$/, '');
+    const user    = document.getElementById('wp-user').value.trim();
+    const pass    = document.getElementById('wp-pass').value.trim();
+    const rawUrls = document.getElementById('pages-input').value.trim();
+    const prefix  = document.getElementById('title-prefix').value.trim();
+
+    if (!siteUrl || !user || !pass) { alert('Preencha as credenciais antes de continuar.'); return; }
+    if (!rawUrls) { alert('Cole ao menos uma URL de página.'); return; }
+
+    saveCreds();
+
+    const urls = rawUrls.split('\n').map(u => u.trim()).filter(u => u.length > 0);
+    const authHeader = getAuthHeader(user, pass);
+
+    // Reset UI
+    successLinks.length = 0;
+    document.getElementById('results-list').innerHTML = '';
+    document.getElementById('cors-warning').classList.remove('show');
+    document.getElementById('results-card').classList.add('show');
+    document.getElementById('progress-wrap').classList.add('show');
+    document.getElementById('progress-fill').style.width = '0%';
+    document.getElementById('btn-run').disabled = true;
+    document.getElementById('btn-text').textContent = '⏳ Duplicando...';
+
+    // Add placeholders
+    urls.forEach((url, i) => addResultItem(i, url));
+
+    let done = 0;
+    let hasCorsError = false;
+
+    for (let i = 0; i < urls.length; i++) {
+      updateProgress(i, urls.length);
+      try {
+        const page = await getPageData(siteUrl, urls[i], authHeader);
+        const newPage = await createDuplicate(siteUrl, page, authHeader, prefix, selectedStatus);
+        updateResultOk(i, newPage);
+      } catch (err) {
+        const msg = err.message || String(err);
+        if (msg.toLowerCase().includes('failed to fetch') || msg.toLowerCase().includes('networkerror') || msg.toLowerCase().includes('cors')) {
+          hasCorsError = true;
+        }
+        updateResultErr(i, msg);
+      }
+      done++;
+    }
+
+    updateProgress(done, urls.length);
+    document.getElementById('progress-label').textContent = `Concluído — ${successLinks.length} de ${urls.length} duplicadas com sucesso`;
+    document.getElementById('btn-run').disabled = false;
+    document.getElementById('btn-text').textContent = '⧉ Duplicar Páginas';
+
+    if (hasCorsError) {
+      document.getElementById('cors-warning').classList.add('show');
+    }
+  }
+</script>
+</body>
+</html>
